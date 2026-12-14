@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Astra · The one-cent test</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#071d24;color:#f9f6eb;font:clamp(17px,1.43vw,28px)/1.4 Arial,sans-serif;--mint:#83efca;--soft:#b6cfd0;--line:#345058;--gold:#ffb688}main{width:min(100%,165vh);margin:auto;position:relative}header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:1em}header,footer{height:10vh;padding:0 5%;font-size:.78em}header{border-bottom:1px solid var(--line)}strong{letter-spacing:.19em;font-size:1.2em}strong i{color:var(--mint);font-size:1.5em;vertical-align:middle}section{display:none;padding:2% 5%;min-height:80vh;position:relative;flex-direction:column;justify-content:center}section.on{display:flex}aside{display:none}h1,h2,h3,p{margin:0}h1,h2,.big{font-family:Georgia,'Times New Roman',serif;font-weight:400;line-height:1.02;letter-spacing:-.04em}h1{font-size:5.3em}h2{font-size:3.15em;margin:.26em 0 .52em}h3{font-size:1.2em}p{color:var(--soft);max-width:60ch;margin:.5em 0}b,em,a{color:var(--mint)}em{font-style:normal}small,label,.tag{font:normal .73em/1.4 monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--mint)}small{display:block;margin-top:2em;color:var(--soft);text-transform:none;letter-spacing:0}button,input{font:inherit;color:inherit;background:transparent;border:1px solid #60787c;border-radius:2em;padding:.48em 1em;cursor:pointer}button:hover,button:focus-visible,.go{background:var(--mint);color:#071d24;border-color:var(--mint)}nav{gap:.5em}footer{border-top:1px solid var(--line)}#meter{height:3px;position:absolute;bottom:calc(10vh - 2px);background:var(--mint);transition:width .3s}#coin{position:absolute;width:44%;right:3%;pointer-events:none}.intro{width:53%;position:relative}.intro p{margin:1.3em 0}.big{font-size:3.4em;color:var(--mint);margin:.2em 0}.grid{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:2.2em;margin:.8em 0}.grid>div,.row{border-top:1px solid var(--line);padding:.9em 0}.row{display:grid;grid-template-columns:1fr 1.6fr 1.6fr}.row span{color:var(--soft)}.warn{color:var(--gold)}input{width:100%;border-radius:0;border:0;border-bottom:1px solid var(--soft);font:2.2em Georgia;padding:.15em 0;cursor:text}code,pre{color:var(--mint);font:.88em/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere}pre{padding:1em 1.3em;border-left:3px solid var(--mint);background:#102c33;margin:.6em 0}dialog{background:#10343b;color:white;border:1px solid var(--mint);width:min(90vw,680px);padding:2em}dialog::backdrop{background:#00171acc}dialog button{margin:.35em}#note{margin:1em 0}.choices{display:flex;gap:.6em;flex-wrap:wrap;font-size:.8em}.choices button[aria-pressed=true]{color:var(--mint);border-color:var(--mint);background:#123c3e}#count{font-family:monospace}button:disabled{opacity:.4}a{text-underline-offset:4px}
+@media(min-aspect-ratio:17/10){body{font-size:2.27vh}}
+@media(max-width:850px),(max-aspect-ratio:1/1){body{font-size:17px}h1{font-size:3.6em}h2{font-size:2.4em}.intro{width:100%}#coin{position:relative;width:52%;align-self:center}.grid,.row{grid-template-columns:1fr;gap:.35em}.grid>div{padding:.6em 0}section{padding:2em 6%}header,footer{font-size:13px;gap:.3em;min-height:64px;height:auto}button{padding:.5em .65em}#meter,#keys{display:none}.big{font-size:2.7em}}
+@media print{body{background:white;color:#102832;font-size:14pt;--mint:#006452;--soft:#29404a;--gold:#953600}header,footer,#meter,.choices,section button,dialog{display:none!important}section{display:flex!important;break-after:page;min-height:95vh}.grid{grid-template-columns:repeat(var(--n,3),1fr)}.row{grid-template-columns:1fr 1.6fr 1.6fr}pre{background:#eee}#coin{display:none}.intro{width:auto}@page{size:landscape;margin:8mm}}
+</style>
+<main><header><strong><i>✳</i> ASTRA</strong><nav><button id="menu">Contents</button><button id="notes">Notes</button><button id="full" aria-label="Full screen">⛶</button></nav></header>
+<section>
+<svg id="coin" viewBox="-250 -250 500 500" aria-hidden="true"><g id="etch" fill="none" stroke="#ffb688" stroke-width=".7"></g><circle r="131" fill="#071d24" stroke="#ffb688"/><circle r="124" fill="none" stroke="#ffb688" stroke-dasharray="1 4" stroke-width="6"/><text y="42" fill="#ffb688" text-anchor="middle" font-family="Georgia" font-size="144">1¢</text></svg>
+<div class="intro"><div class="tag">Banking controls / Executive brief</div><h1>The one-cent<br>test</h1><p>Can a bank miss a Currency Transaction Report (CTR) when both branches get their own totals right?</p><button class="go" onclick="go(1)">Try the case →</button></div>
+<aside>Ask for a show of hands before revealing the answer. Use slides 1–6 for the executive discussion. Continue to slide 7 for the engineering workshop. All transactions are synthetic.</aside></section>
+<section><div class="tag">01 / Interactive example</div><h2>Two branches. One customer.</h2>
+<p>Same bank, same business day, cash in. Edit either deposit in USD.</p>
+<div class="grid"><div><label for="east">East branch</label><input id="east" inputmode="decimal" value="0.01"></div><div><label for="west">West branch</label><input id="west" inputmode="decimal" value="10000.00"></div><div><label>Bank total</label><div id="sum" style="font:2.15em Georgia;margin-top:.15em"></div></div></div>
+<div class="choices"><button onclick="preset('0.01','10000.00')">TLC example</button><button onclick="preset('4000','6000')">Exactly $10,000</button><button onclick="preset('6000','4001')">Split deposits</button><button onclick="preset('0','10001')">One large deposit</button></div>
+<div class="grid" style="--n:2" aria-live="polite"><div>Each branch checks separately<h3 id="wrong"></h3></div><div>Bank checks the combined total<h3 id="right"></h3></div></div>
+<p id="explain"></p><small>Interactive illustration in JavaScript. The initial amounts come from the recorded TLC trace for the branch fault.</small>
+<aside>Start with one large deposit. Both rules agree. Try exactly $10,000, then the TLC example. Neither branch exceeds the threshold alone. Ask which field accidentally became part of the grouping key. The demo recalculates locally and does not execute Lean or TLC.</aside></section>
+<section><div class="tag">02 / Control design</div><h2>Where can the control fail?</h2>
+<div class="row"><b>Decision</b><span>Combine known activity across domestic branches.</span><div>Separate branch checks can miss a reportable total.</div></div>
+<div class="row"><b>Filing</b><span>File within 15 calendar days under the modeled rule.</span><div>Waiting a day to start can turn a day-15 success into a late filing.</div></div>
+<div class="row"><b>Review</b><span>Escalate a missing acknowledgement.</span><div>A pending response can lead to a duplicate submission.</div></div>
+<div class="row"><b>Retention</b><span>Keep the report copy for five years from the report date.</span><div>Starting the clock on the transaction date can release a copy early.</div></div>
+<small>31 CFR §§ 1010.311, 1010.313 and 1010.306. The project models review and escalation as operational choices.</small>
+<aside>Use this as a risk discussion. These are plausible failure modes, not findings about a bank. The model assumes ordinary nonexempt USD cash, a resolved person and an assigned business day. Cash in and cash out have separate totals.</aside></section>
+<section><div class="tag">03 / Reproduced evidence</div><h2>What did the checks establish?</h2>
+<div class="grid"><div><div class="big">3</div><h3>Lean modules</h3><p>Lean checked proofs about aggregation, filing and retention under the stated assumptions.</p></div><div><div class="big">9,313</div><h3>CTR states</h3><p>TLC explored every reachable state in the configured model with up to two postings.</p></div><div><div class="big">26,125</div><h3>Lifecycle states</h3><p>TLC followed the bounded workflow through submission, review and retention.</p></div></div>
+<p><b>All 15 TLC scenarios behaved as expected.</b> Four completed without errors. Eleven exposed the intended violations.</p><small>Cloud rerun · commit 6ef2e9b · 27.5 seconds for the suite in one run. State counts describe separate models.</small>
+<aside>Explain why a failure can count as a successful test. We asked whether TLC could catch a known defect and checked the violation by name. The four clean scenarios are correct aggregation, daily filing, eventual recovery and normal lifecycle. Runtime says nothing about production throughput.</aside></section>
+<section><div class="tag">04 / Assurance limits</div><h2>Would this catch a defect in our bank?</h2>
+<div class="grid" style="--n:2"><div><h3><em>What we know</em></h3><p>Lean proves the flag rule for every finite history of modeled postings. TLC shows concrete ways a faulty workflow can break a stated rule.</p><p>A reviewer can trace a missed flag back to two specific deposits.</p></div><div><h3 class="warn">What remains open</h3><p>The bank application has yet to run against the same cases. Missing events, identity resolution, exemptions and business-day assignment can all change the result.</p><p>Compliance must validate the interpretation and scope.</p></div></div>
+<h3>Next test: replay identical synthetic histories through the bank’s test system and an independent reference calculation.</h3>
+<aside>A strong existing suite may already catch the penny case. Give it full credit. The pilot asks whether the formal work adds detection or materially improves diagnosis. No claim of regulatory approval, reduced losses or production correctness follows from these results.</aside></section>
+<section><div class="tag">05 / Executive decision</div><h2>Approve a four-week pilot?</h2>
+<p>Assign one control owner, an application engineer and a QA lead. Limit the pilot to CTR aggregation in a test environment using synthetic data.</p>
+<div class="grid" style="--n:2"><div><b>Weeks 1–2 · Establish the baseline</b><p>Compliance signs off on scope. QA freezes existing tests. Engineering builds a replay adapter and records integration hours.</p></div><div><b>Weeks 3–4 · Compare and decide</b><p>QA runs both approaches against the same hidden defects. A second engineer reproduces the findings and estimates upkeep.</p></div></div>
+<p><b>Proposed expansion rule:</b> catch at least one material defect the baseline misses, explain every discrepancy and stay within the effort budget agreed in week one. Otherwise, stop or revise.</p>
+<aside>Ask the sponsor to name the three owners and set an effort cap before work starts. Agree what counts as material, such as a missed obligation. Count seeded defects separately from real application defects. No production access or release blocking is requested.</aside></section><section><div class="tag">06 / Implementation workshop</div><h2>Make the rule executable.</h2>
+<pre>key       = (resolved person, business day, cash direction)
+total     = sum of cents for this key across all branches
+flag      = total &gt; 1_000_000</pre>
+<div class="grid" style="--n:2"><div><b>After every posting</b><p>Compare the running balance and flag with a fresh sum over the history so far. An unrelated posting must leave this key unchanged.</p></div><div><b>At the boundary</b><p>$10,000.00 stays below the reporting trigger. $10,000.01 crosses it. A withdrawal never offsets a deposit in this model.</p></div></div>
+<small>CTR.lean · aggregation, decision, unrelated, branch_independent  /  CTR.tla · Aggregation, Decision</small>
+<aside>Amounts are nonnegative integer cents. Branch is event metadata. Keep separate totals for cash in and cash out. A directional flag is an input to report routing, not a count of forms. Ask how the bank resolves identity and assigns the banking day before mapping fields.</aside></section>
+<section><div class="tag">07 / Recorded counterexample</div><h2>The total is right. The flag is missing.</h2>
+<pre>Error: Invariant Decision is violated.
+State 3   ·   Customer A   /   Day 1   /   Cash in
+East                  1 cent
+West          1,000,000 cents
+Total         1,000,001 cents           flagged = {}</pre>
+<p>In the faulty model, each branch checks its own total. The empty set means the control missed the customer.</p>
+<p><b>Lean independently confirms the example.</b> The theorem <code>branch_miss</code> checks that the faulty rule returns false while the modeled bank returns true.</p>
+<small>Condensed from .tools/CTR-branch.log at 6ef2e9b. The order of discovered counterexamples can vary.</small>
+<aside>Return to the interactive slide and try a single $10,001 deposit. That example passes both implementations. A regression test should replay both postings and assert the balance and flag after each. The recorded trace is synthetic.</aside></section>
+<section><div class="tag">08 / Workflow assumptions</div><h2>When does a retry become late?</h2>
+<div class="row"><b>Day 1 start</b><span>14 failed attempts, then success</span><h3><em>Day 15 · on time</em></h3></div>
+<div class="row"><b>Day 2 start</b><span>14 failed attempts, then success</span><h3 class="warn">Day 16 · late</h3></div>
+<div class="row"><b>Day 1 start</b><span>15 failed attempts, then success</span><h3 class="warn">Day 16 · late</h3></div>
+<p>With one attempt each calendar day, the success day equals the start day plus the number of failures. Eventual success alone cannot guarantee timely filing.</p>
+<small>Filing.lean · retry_date, retry_deadline  /  Filing.tla · Timely, EventuallyFiled. Day 1 follows the transaction day.</small>
+<aside>Retries are an operational design choice. The model assumes successful submission sets the report date. A later acknowledgement does not move that date. Review occurs at an abstract checkpoint. The retention marker does not prove stored file integrity or authorize deletion.</aside></section>
+<section><div class="tag">09 / Proposed integration</div><h2>Replay one history through two paths.</h2>
+<div class="row"><b>01 / Prepare</b><span>QA builds synthetic histories with stable event IDs.</span><div>Vary branch, person, direction, day and threshold by one cent.</div></div>
+<div class="row"><b>02 / Compare</b><span>Run a fresh reference sum and the application test adapter.</span><div>Compare each key’s total and flag after each posting at a consistent checkpoint.</div></div>
+<div class="row"><b>03 / Investigate</b><span>Keep the shortest failing prefix, input order and build IDs.</span><div>Classify the cause as application logic, data mapping or model assumptions.</div></div>
+<div class="row"><b>04 / Retest</b><span>Turn confirmed mismatches into regression fixtures.</span><div>Run in advisory CI until owners agree on release criteria.</div></div>
+<aside>The reference implementation is proposed work. Cross-check it with Lean examples and avoid sharing production aggregation code. For asynchronous systems agree on a settlement checkpoint, or compare end-of-day outputs and record the resulting coverage gap.</aside></section>
+<section><div class="tag">10 / Pilot scorecard</div><h2>Give the current tests a fair trial.</h2>
+<p>Freeze both suites before QA reveals the held-out defects. Give each suite the same application builds and record the outcome for every defect.</p>
+<div class="row"><b>Added detection</b><span>Which material defects did only the new checks catch?</span><div>Count unique findings by severity. Separate planted defects from real ones.</div></div>
+<div class="row"><b>Review burden</b><span>How many alerts needed investigation?</span><div>Track false alarms, unresolved cases and time to reproduce.</div></div>
+<div class="row"><b>Cost of change</b><span>Can another engineer update a rule?</span><div>Measure setup hours, maintenance hours and added CI time separately.</div></div>
+<p><b>Week 4 deliverable</b> &nbsp; A joint recommendation from Compliance, QA and Engineering with evidence for each finding.</p>
+<aside>Do not reuse the eleven public teaching faults as blind evidence of uplift. Predefine severity and effort limits. If neither suite catches a case, record a shared blind spot. If the existing suite wins, document it.</aside></section>
+<section><div class="tag">11 / Reproduction guide</div><h2>Follow the evidence back to source.</h2>
+<p>From a configured checkout at <a href="https://github.com/chalam/ctr-formal-verification/tree/6ef2e9b">6ef2e9b</a>, run the tracked Windows PowerShell 7 script. Install the dependencies as described in the README first.</p>
+<pre>./verify.ps1 -Tool Lean
+./verify.ps1 -Tool TLC</pre>
+<p>Check <code>.tools/branch.log</code> for the Decision violation. Compare it with <code>branch_miss</code> in CTR.lean. The cloud rerun used a local Linux runner, Lean 4.19.0, Java 21 and TLC from the v1.7.4 release.</p>
+<small>Project files · <a href="https://github.com/chalam/ctr-formal-verification/blob/6ef2e9b/README.md">Setup and aggregation</a> &nbsp; / &nbsp; <a href="https://github.com/chalam/ctr-formal-verification/blob/6ef2e9b/FILING.md">Filing</a> &nbsp; / &nbsp; <a href="https://github.com/chalam/ctr-formal-verification/blob/6ef2e9b/LIFECYCLE.md">Lifecycle matrix</a><br>31 CFR · <a href="https://www.law.cornell.edu/cfr/text/31/1010.311">§ 1010.311</a> &nbsp; / &nbsp; <a href="https://www.law.cornell.edu/cfr/text/31/1010.313">§ 1010.313</a> &nbsp; / &nbsp; <a href="https://www.law.cornell.edu/cfr/text/31/1010.306">§ 1010.306</a></small>
+<aside>The repository links require access. The Windows runner names the trace branch.log and the local cloud runner uses CTR-branch.log. Logs are generated locally. Finish by returning to slide 6 to confirm owners, effort cap and the review date.</aside></section>
+<div id="meter"></div><footer><button id="back">← Back</button><span id="keys">← → Navigate &nbsp; · &nbsp; N Notes &nbsp; · &nbsp; F Full screen</span><span id="count"></span><button class="go" id="next">Next →</button></footer></main>
+<dialog id="overlay"><div id="note"></div><button onclick="$('overlay').close()">Close</button></dialog>
+<script>
+const $=id=>document.getElementById(id), pages=[...document.querySelectorAll('section')];let i=0;
+for(let k=0;k<100;k++)$('etch').insertAdjacentHTML('beforeend','<ellipse rx="76" ry="118" cx="91" transform="rotate('+3.6*k+') rotate(36 91 0)"/>')
+function go(n){
+ i=Math.max(0,Math.min(pages.length-1,n)); $('overlay').close()
+ pages.forEach((p,j)=>p.classList.toggle('on',i===j))
+ $('count').textContent=(i+1)+' / '+pages.length;$('back').disabled=!i;$('next').textContent=i===pages.length-1?'Restart':'Next →'
+ $('meter').style.width=100*(i+1)/pages.length+'%';history.replaceState(null,'','#'+(i+1));scrollTo(0,0)
+}
+$('back').onclick=()=>go(i-1);$('next').onclick=()=>go((i+1)%pages.length)
+$('notes').onclick=()=>{$('note').textContent=pages[i].querySelector('aside').textContent;$('overlay').showModal()}
+$('menu').onclick=()=>{$('note').replaceChildren();pages.forEach((p,j)=>{let b=document.createElement('button');b.textContent=(j+1)+'  '+(j?p.querySelector('h2').textContent:'The one-cent test');b.onclick=()=>go(j);$('note').append(b,document.createElement('br'))});$('overlay').showModal()}
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+document.onkeydown=e=>{if(e.target.tagName==='INPUT'||$('overlay').open||e.ctrlKey||e.metaKey)return
+if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1);if(e.key.toLowerCase()==='n')$('notes').click();if(e.key.toLowerCase()==='f')$('full').click()}
+function cents(id){let v=$(id).value.trim();if(!/^\d{1,7}(\.\d{0,2})?$/.test(v))return NaN
+let [d,c='']=v.split('.');return Number(d)*100+Number(c.padEnd(2,'0'))}
+function update(){
+let a=cents('east'),b=cents('west'),v=a+b,ok=Number.isFinite(v),x=Math.max(a,b)>1000000,y=v>1000000
+$('sum').textContent=ok?(v/100).toLocaleString('en-US',{style:'currency',currency:'USD'}):'—'
+for(let [id,t] of [['wrong',x],['right',y]]){$(id).textContent=!ok?'—':t?'Flag':'No flag';$(id).className=ok&&id==='wrong'&&x!==y?'warn':''}
+$('explain').textContent=!ok?'Enter 0 to 9999999.99 with up to two decimal places, without commas.':x!==y?'Missed flag. Neither branch exceeds $10,000 alone, but the combined deposits do.':v===1000000?'Exactly $10,000 does not exceed the threshold.':x?'Both rules flag this case. It cannot reveal the branch defect.':'Both rules agree. The combined deposits are below the threshold.'}
+function preset(a,b){$('east').value=a;$('west').value=b;update()}
+$('east').oninput=$('west').oninput=update;update();go(parseInt(location.hash.slice(1),10)-1||0)
+</script></html>
