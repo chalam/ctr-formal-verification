@@ -1,0 +1,10 @@
+.tools/
+states/
+*.out
+*_TTrace_*
+*.olean
+*.log
+.env
+.env.*
+*.pem
+*.key
