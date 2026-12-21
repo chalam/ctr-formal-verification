@@ -1,0 +1,21 @@
+-- Reference specification for the CTR threshold decision. UNCHECKED DRAFT.
+-- This is the AnTT counterpart of `sumFor` in CTR.lean. No proof relates the two files: review them side by side.
+
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, Err, List, None, Ok, Option, Result, Some, [], bit_and, bit_or, bit_xor, cond, drop, eqb, false,
+    inl, inr, leb, length, ltb, max, min, not, pos, refl, take, true, ℕ, ℤ, ⊤, ◌%◌, ◌&&◌, ◌*◌, ◌*ℤ◌, ◌++◌,
+    ◌+◌, ◌+ℤ◌, ◌-◌, ◌-ℤ◌, ◌/◌, ◌<◌, ◌<ℤ◌, ◌>◌, ◌^◌, ◌||◌, ◌↔◌, ◌∷◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌≤ℤ◌, ◌≥◌, ◌⊎◌
+from std.Path use ap, subst, sym, ◌∙◌
+
+-- A posting as contracts see `Event`: (person, day, direction, branch, cents).
+-- R2: a posting belongs to the bucket when person, day and direction all match.
+-- R1: the branch, field 3, takes no part.
+abbrev pub matches : ℕ → ℕ → ℕ → ℕ × ℕ × ℕ × ℕ × ℕ → Bool
+matches person day direction e = eqb e.0 person && eqb e.1 day && eqb e.2 direction
+
+-- R2: the cents of every matching posting, summed over the whole history.
+abbrev pub sum_for : ℕ → ℕ → ℕ → List (ℕ × ℕ × ℕ × ℕ × ℕ) → ℕ
+sum_for _ _ _ [] = 0
+sum_for person day direction (e ∷ rest) =
+  cond (matches person day direction e) e.4 0 + sum_for person day direction rest
