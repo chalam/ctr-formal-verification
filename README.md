@@ -6,6 +6,7 @@
 
 1. [CTR threshold and aggregation](#verification-and-traceability-compared)
 2. [CTR filing within 15 calendar days, failures and retries](FILING.md)
+3. [CTR threshold decision in Rattle, proved down to the x86-64 binary](rattle-ctr/README.md). **Unchecked draft:** not yet built, so nothing in it is proved.
 
 **Question.** Can a reviewer follow a bank Currency Transaction Report (CTR) threshold decision back to the regulation and reproduce a failure when the control is wrong?
 

@@ -1,0 +1,7 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+# Building this target also checks every proof. It must not list unproved modules or axioms.
+rattle_library(
+    name = "ctr",
+    deps = ["@rattle//library/std"],
+)

@@ -8,3 +8,7 @@ states/
 .env.*
 *.pem
 *.key
+rattle-ctr/bazel-*
+rattle-ctr/MODULE.bazel.lock
+rattle-ctr/faults/
+__pycache__/

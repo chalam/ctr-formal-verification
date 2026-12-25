@@ -1,0 +1,29 @@
+-- Concrete cases from README.md, evaluated by AnTT. UNCHECKED DRAFT.
+-- Same encoding as CTR.lean's Witness namespace: person A = 1, day 1, East = branch 0, West = branch 1.
+-- Direction 0 is cash in and 1 is cash out. LIMIT is 1,000,000 cents.
+-- Each faulty variant itself is tested by verify_rattle.py, which expects the build to refuse it.
+
+from RattleGenerated.Prelude use List, [], false, ltb, true, ℕ, ◌∷◌, ◌≡◌, refl
+from Rattle.ctr.specs use sum_for
+
+-- R1: $0.01 at East and $10,000 at West, both cash in for A on day 1, total 1,000,001 cents.
+pub cross_branch : sum_for 1 1 0 ((1, 1, 0, 0, 1) ∷ (1, 1, 0, 1, 1000000) ∷ []) ≡ 1000001
+cross_branch = refl
+
+pub cross_branch_flags : ltb 1000000 (sum_for 1 1 0 ((1, 1, 0, 0, 1) ∷ (1, 1, 0, 1, 1000000) ∷ [])) ≡ true
+cross_branch_flags = refl
+
+-- R3: exactly $10,000 does not flag. Counterpart of `equality_false_positive`.
+pub equality_no_flag : ltb 1000000 (sum_for 1 1 0 ((1, 1, 0, 0, 1000000) ∷ [])) ≡ false
+equality_no_flag = refl
+
+-- R3: a combined total equal to the limit does not flag. Counterpart of `combined_equality`.
+pub combined_equality : ltb 1000000 (sum_for 1 1 0 ((1, 1, 0, 0, 1) ∷ (1, 1, 0, 1, 999999) ∷ [])) ≡ false
+combined_equality = refl
+
+-- R2: a $2.50 withdrawal goes to the cash-out bucket and leaves cash in at 1,000,001. Counterpart of `mixed_history`.
+pub mixed_history : sum_for 1 1 0 ((1, 1, 0, 0, 1) ∷ (1, 1, 1, 0, 250) ∷ (1, 1, 0, 1, 1000000) ∷ []) ≡ 1000001
+mixed_history = refl
+
+pub mixed_history_out : sum_for 1 1 1 ((1, 1, 0, 0, 1) ∷ (1, 1, 1, 0, 250) ∷ (1, 1, 0, 1, 1000000) ∷ []) ≡ 250
+mixed_history_out = refl

@@ -1,0 +1,24 @@
+-- Loop invariant for `decide`. UNCHECKED DRAFT.
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.ctr.crate.given use decide-given
+from Rattle.ctr.specs use sum_for
+from Rattle.ctr.types use LIMIT
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, Err, List, None, Ok, Option, Result, Some, [], bit_and, bit_or, bit_xor, cond, drop, eqb, false,
+    inl, inr, leb, length, ltb, max, min, not, pos, refl, take, true, ℕ, ℤ, ⊤, ◌%◌, ◌&&◌, ◌*◌, ◌*ℤ◌, ◌++◌,
+    ◌+◌, ◌+ℤ◌, ◌-◌, ◌-ℤ◌, ◌/◌, ◌<◌, ◌<ℤ◌, ◌>◌, ◌^◌, ◌||◌, ◌↔◌, ◌∷◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌≤ℤ◌, ◌≥◌, ◌⊎◌
+from std.Path use ap, subst, sym, ◌∙◌
+
+-- The same two facts as `invariant` in CTR.lean:
+-- 1. the running total plus what is left to read is the reference sum over the whole history;
+-- 2. the sticky flag equals a check of the running total, which holds because cents are never negative.
+abbrev pub decide {𝓁} : decide-given {𝓁, _}
+decide = record {
+  loop-e = λ now.
+    (now.total + sum_for now.person now.day now.direction now.e-iterator
+      ≡ sum_for now.person now.day now.direction now.events.now)
+    × (now.flagged ≡ ltb LIMIT now.total);
+}

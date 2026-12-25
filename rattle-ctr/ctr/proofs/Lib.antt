@@ -1,0 +1,35 @@
+-- Proofs for the ctr crate. UNCHECKED DRAFT: expect open goals on the first build.
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.ctr.specs use matches, sum_for
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, Err, List, None, Ok, Option, Result, Some, [], bit_and, bit_or, bit_xor, cond, drop, eqb, false,
+    inl, inr, leb, length, ltb, max, min, not, pos, refl, take, true, ℕ, ℤ, ⊤, ◌%◌, ◌&&◌, ◌*◌, ◌*ℤ◌, ◌++◌,
+    ◌+◌, ◌+ℤ◌, ◌-◌, ◌-ℤ◌, ◌/◌, ◌<◌, ◌<ℤ◌, ◌>◌, ◌^◌, ◌||◌, ◌↔◌, ◌∷◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌≤ℤ◌, ◌≥◌, ◌⊎◌
+from std.Path use ap, subst, sym, ◌∙◌
+
+pub mod Witnesses
+
+-- A flag that was set stays correct when the total grows: the step that CTR.lean proves with omega.
+pub flag-grows : (limit a b : ℕ) → a ≤ b → (ltb limit a || ltb limit b) ≡ ltb limit b
+flag-grows limit a b grows = grind
+
+-- Reading one posting off the front of the history.
+pub sum_for-cons : (p d f : ℕ) (e : ℕ × ℕ × ℕ × ℕ × ℕ) (rest : List (ℕ × ℕ × ℕ × ℕ × ℕ)) →
+  sum_for p d f (e ∷ rest) ≡ cond (matches p d f e) e.4 0 + sum_for p d f rest
+sum_for-cons _ _ _ _ _ = refl
+
+-- R1: changing a posting's branch never changes any sum. Counterpart of `branch_independent` in CTR.lean.
+pub sum_for-branch : (p d f : ℕ) (e : ℕ × ℕ × ℕ × ℕ × ℕ) (b : ℕ) (rest : List (ℕ × ℕ × ℕ × ℕ × ℕ)) →
+  sum_for p d f ((e.0, e.1, e.2, b, e.4) ∷ rest) ≡ sum_for p d f (e ∷ rest)
+sum_for-branch _ _ _ _ _ _ = refl
+
+-- R2: a posting for another person, day or direction adds nothing. Counterpart of `unrelated` in CTR.lean.
+pub sum_for-unrelated : (p d f : ℕ) (e : ℕ × ℕ × ℕ × ℕ × ℕ) (rest : List (ℕ × ℕ × ℕ × ℕ × ℕ)) →
+  matches p d f e ≡ false → sum_for p d f (e ∷ rest) ≡ sum_for p d f rest
+sum_for-unrelated _ _ _ _ _ other = grind (other)
+
+pub ruleset default_tactic = (auto, flag-grows, sum_for-cons)

@@ -1,0 +1,10 @@
+"""Rattle module for the CTR threshold decision (R1-R3). UNCHECKED DRAFT: see README.md."""
+
+bazel_dep(name = "rattle")
+
+# Clone https://github.com/anthropics/rattle into .tools/rattle at the repository root.
+# This is the clone's rattle/ folder, as in Rattle's own tests/outside example.
+local_path_override(
+    module_name = "rattle",
+    path = "../.tools/rattle/rattle",
+)

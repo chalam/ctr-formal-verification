@@ -1,0 +1,59 @@
+//! CTR threshold decision for one aggregation key, with its contract carried to the x86-64 binary.
+//!
+//! UNCHECKED DRAFT. This file has not been through `bazel build` yet, so nothing here is proved.
+//!
+//! Requirement IDs match README.md, CTR.lean and CTR.tla:
+//! - R1, 31 CFR 1010.313(a): combine the bank's domestic branches. `decide` never reads the branch.
+//! - R2, 31 CFR 1010.313(b): aggregate by person, business day and direction.
+//! - R3, 31 CFR 1010.311: flag when the total is more than $10,000, that is, 1,000,000 cents.
+
+#![targets("x86_64-linux")]
+
+/// One posting: (person, business day, direction, branch, cents).
+/// Direction 0 is cash in and 1 is cash out, matching `Flow` in CTR.lean.
+/// Person, day and direction are inputs. Linking deposits to one person is out of scope, as in CTR.lean.
+pub type Event = (u64, u64, u8, u64, u64);
+
+/// R3: the threshold in cents. A flag requires a total strictly greater than this.
+pub const LIMIT: u64 = 1_000_000;
+
+pub const CASH_IN: u8 = 0;
+pub const CASH_OUT: u8 = 1;
+
+/// Total the cents of every posting for (person, day, direction) and decide whether the total crosses
+/// the threshold.
+///
+/// Returns `None` only if the true total does not fit in 64 bits. The control then fails closed: it
+/// gives no decision instead of a wrapped total. CTR.lean has unbounded naturals and no such case.
+///
+/// Like `post` in CTR.lean, the flag is sticky: once set, a later posting never clears it. Since cents
+/// are never negative, the contract shows that the sticky flag equals a check of the final total.
+#[total]
+pub fn decide(events: &[Event], person: u64, day: u64, direction: u8) -> Option<(u64, bool)>
+    // R2 and R3: the total is the reference sum, and the flag is set exactly when that sum exceeds LIMIT.
+    ensures decided {
+        (r : ℕ × Bool) → result ≡ Some r →
+            (r.0 ≡ specs.sum_for person day direction events.now) × (r.1 ≡ ltb types.LIMIT r.0)
+    }
+    // Fail closed: no decision only when the reference sum really is too large for 64 bits.
+    ensures overflow { result ≡ None → 2 ^ 64 ≤ specs.sum_for person day direction events.now }
+{
+    let mut total: u64 = 0;
+    let mut flagged = false;
+    for &e in events {
+        // R2: one bucket per person, day and direction. R1: no test of e.3, the branch.
+        if e.0 == person && e.1 == day && e.2 == direction {
+            match total.checked_add(e.4) {
+                Some(next) => {
+                    total = next;
+                }
+                None => {
+                    return None;
+                }
+            }
+            // R3: strictly greater than the limit.
+            flagged = flagged || total > LIMIT;
+        }
+    }
+    Some((total, flagged))
+}
